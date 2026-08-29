@@ -1,0 +1,89 @@
+name: Build Laith ERP Structure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Create Laith ERP Structure
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create directories
+        run: |
+          set -e
+
+          mkdir -p \
+            server/api \
+            server/auth \
+            server/controllers \
+            server/models \
+            server/services \
+            server/reports \
+            android/general-manager \
+            android/sales \
+            android/raw-materials \
+            android/production \
+            android/finance \
+            database/migrations \
+            database/seeders \
+            database/schemas \
+            database/backups \
+            docs/architecture \
+            docs/api \
+            docs/database
+
+          find server android database docs -type d \
+            -exec sh -c 'touch "$1/.gitkeep"' _ {} \;
+
+      - name: Create README files
+        run: |
+          cat > server/README.md <<'EOF'
+          # Laith ERP Server
+
+          Laravel REST API المركزي لنظام Laith ERP.
+          EOF
+
+          cat > database/README.md <<'EOF'
+          # Laith ERP Database
+
+          قاعدة البيانات المركزية لنظام Laith ERP.
+          EOF
+
+          cat > android/README.md <<'EOF'
+          # Laith ERP Android
+
+          تطبيقات Android الخمسة.
+          EOF
+
+          cat > docs/README.md <<'EOF'
+          # Laith ERP Documentation
+
+          وثائق النظام.
+          EOF
+
+          echo "# General Manager" > android/general-manager/README.md
+          echo "# Sales Manager" > android/sales/README.md
+          echo "# Raw Material Manager" > android/raw-materials/README.md
+          echo "# Production Manager" > android/production/README.md
+          echo "# Finance Manager" > android/finance/README.md
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: create Laith ERP project structure"
+            git push
+          fi

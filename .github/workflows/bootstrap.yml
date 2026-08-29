@@ -1,0 +1,324 @@
+name: Create Laith ERP Structure
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  create-laith-erp:
+    name: Create Laith ERP Structure
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Synchronize with main
+        run: |
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+
+      - name: Create Laith ERP directories
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          directories=(
+            "server"
+            "server/api"
+            "server/auth"
+            "server/controllers"
+            "server/models"
+            "server/services"
+            "server/reports"
+
+            "android"
+            "android/general-manager"
+            "android/sales"
+            "android/raw-materials"
+            "android/production"
+            "android/finance"
+
+            "database"
+            "database/migrations"
+            "database/seeders"
+            "database/schemas"
+            "database/backups"
+
+            "docs"
+            "docs/architecture"
+            "docs/api"
+            "docs/database"
+
+            ".github/workflows"
+          )
+
+          for directory in "${directories[@]}"; do
+            mkdir -p "$directory"
+            touch "$directory/.gitkeep"
+          done
+
+      - name: Create Server documentation
+        run: |
+          cat > server/README.md <<'EOF'
+          # Laith ERP Server
+
+          Central server/API for Laith ERP.
+
+          ## Responsibilities
+
+          - Authentication
+          - Authorization
+          - Users
+          - Customers
+          - Suppliers
+          - Workers
+          - Items
+          - Raw materials
+          - Production
+          - Inventory
+          - Sales
+          - Invoices
+          - Payments
+          - Accounting
+          - Synchronization
+          - Audit logs
+          - Reports
+          EOF
+
+      - name: Create Database documentation
+        run: |
+          cat > database/README.md <<'EOF'
+          # Laith ERP Database
+
+          Central database structure for Laith ERP.
+
+          ## Core tables
+
+          - users
+          - roles
+          - permissions
+          - devices
+          - sessions
+          - workers
+          - worker_attendance
+          - worker_withdrawals
+          - worker_accounts
+          - customers
+          - customer_prices
+          - customer_commissions
+          - customer_accounts
+          - suppliers
+          - supplier_accounts
+          - items
+          - item_units
+          - item_prices
+          - raw_materials
+          - raw_stock_moves
+          - production
+          - production_items
+          - finished_stock
+          - finished_stock_moves
+          - invoices
+          - invoice_items
+          - invoice_damage
+          - payments
+          - accounts
+          - journal_entries
+          - journal_entry_lines
+          - sync_logs
+          - audit_logs
+          - settings
+          EOF
+
+      - name: Create Android documentation
+        run: |
+          cat > android/README.md <<'EOF'
+          # Laith ERP Android
+
+          Laith ERP consists of five Android applications.
+
+          1. General Manager
+          2. Sales Manager
+          3. Raw Materials Warehouse
+          4. Production Manager
+          5. Finance Manager
+
+          ## Technology
+
+          - Kotlin
+          - Jetpack Compose
+          - Room
+          - WorkManager
+          - Android BiometricPrompt
+          - HTTPS REST API
+
+          ## Architecture
+
+          Offline-first Android applications with local database
+          and automatic synchronization with the central server.
+          EOF
+
+      - name: Create application documentation
+        run: |
+          cat > android/general-manager/README.md <<'EOF'
+          # Laith ERP - General Manager
+
+          System administration, users, items, customers, suppliers,
+          production approval, reports, accounting and settings.
+          EOF
+
+          cat > android/sales/README.md <<'EOF'
+          # Laith ERP - Sales Manager
+
+          Customers, sales invoices, prices and sales operations.
+          EOF
+
+          cat > android/raw-materials/README.md <<'EOF'
+          # Laith ERP - Raw Materials Warehouse
+
+          Raw materials, stock balances, receiving and production issues.
+          EOF
+
+          cat > android/production/README.md <<'EOF'
+          # Laith ERP - Production Manager
+
+          Production, quantities, previous balances, returns,
+          damaged production and worker attendance.
+          EOF
+
+          cat > android/finance/README.md <<'EOF'
+          # Laith ERP - Finance Manager
+
+          Customer collections and customer account statements.
+          EOF
+
+      - name: Create project documentation
+        run: |
+          cat > docs/README.md <<'EOF'
+          # Laith ERP Documentation
+
+          ## Documentation
+
+          - Architecture
+          - API
+          - Database
+          - Synchronization
+          - Security
+          - Android applications
+          - Business rules
+          EOF
+
+          cat > docs/architecture/README.md <<'EOF'
+          # Laith ERP Architecture
+
+          Laith ERP uses an offline-first architecture.
+
+          Android applications
+                  |
+                  v
+          Local Room Database
+                  |
+                  v
+          Synchronization Layer
+                  |
+                  v
+          Central REST API
+                  |
+                  v
+          Central Database
+          EOF
+
+          cat > docs/api/README.md <<'EOF'
+          # Laith ERP API
+
+          REST API documentation will be maintained here.
+          EOF
+
+          cat > docs/database/README.md <<'EOF'
+          # Laith ERP Database Documentation
+
+          Database schemas, relationships, migrations and indexes.
+          EOF
+
+      - name: Create root README
+        run: |
+          cat > README.md <<'EOF'
+          # Laith ERP
+
+          نظام ليث ERP
+
+          Complete ERP system for factory operations.
+
+          ## Applications
+
+          - General Manager
+          - Sales Manager
+          - Raw Materials Warehouse
+          - Production Manager
+          - Finance Manager
+
+          ## Main systems
+
+          - Sales
+          - Purchases
+          - Inventory
+          - Raw Materials
+          - Production
+          - Workers
+          - Attendance
+          - Customer Accounts
+          - Payments
+          - Accounting
+          - Reports
+          - Synchronization
+          - Security
+
+          ## Project structure
+
+          ```text
+          laith-erp/
+          ├── android/
+          ├── server/
+          ├── database/
+          ├── docs/
+          └── .github/
+          ```
+          EOF
+
+      - name: Commit generated structure
+        run: |
+          set -euo pipefail
+
+          git add .
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: create Laith ERP project structure"
+
+      - name: Push changes safely
+        run: |
+          set -euo pipefail
+
+          git fetch origin main
+
+          git rebase origin/main
+
+          git push origin HEAD:main
