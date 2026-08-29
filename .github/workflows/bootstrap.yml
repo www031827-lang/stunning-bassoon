@@ -1,0 +1,355 @@
+name: Bootstrap Laith ERP Structure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    name: Create Laith ERP Structure
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create project directories
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          directories=(
+            "server"
+            "server/api"
+            "server/auth"
+            "server/controllers"
+            "server/models"
+            "server/services"
+            "server/reports"
+
+            "android"
+            "android/general-manager"
+            "android/sales"
+            "android/raw-materials"
+            "android/production"
+            "android/finance"
+
+            "database"
+            "database/migrations"
+            "database/seeders"
+            "database/schemas"
+            "database/backups"
+
+            "docs"
+            "docs/architecture"
+            "docs/api"
+            "docs/database"
+          )
+
+          for directory in "${directories[@]}"; do
+            mkdir -p "$directory"
+          done
+
+      - name: Create placeholder files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          touch_if_missing() {
+            local file="$1"
+
+            if [ ! -e "$file" ]; then
+              touch "$file"
+            fi
+          }
+
+          touch_if_missing "server/.gitkeep"
+          touch_if_missing "android/.gitkeep"
+          touch_if_missing "database/.gitkeep"
+
+      - name: Create server README
+        shell: bash
+        run: |
+          if [ ! -f server/README.md ]; then
+            cat > server/README.md <<'EOF'
+# Laith ERP Server
+
+السيرفر المركزي لنظام ليث ERP.
+
+## Responsibilities
+
+- Authentication
+- Authorization
+- Users
+- Customers
+- Suppliers
+- Workers
+- Items
+- Raw Materials
+- Production
+- Inventory
+- Sales
+- Invoices
+- Payments
+- Accounting
+- Synchronization
+- Reports
+- Audit Logs
+EOF
+          fi
+
+      - name: Create database README
+        shell: bash
+        run: |
+          if [ ! -f database/README.md ]; then
+            cat > database/README.md <<'EOF'
+# Laith ERP Database
+
+قاعدة البيانات المركزية لنظام ليث ERP.
+
+## Core Tables
+
+- users
+- roles
+- permissions
+- devices
+- sessions
+- workers
+- worker_attendance
+- worker_withdrawals
+- worker_accounts
+- customers
+- customer_prices
+- customer_commissions
+- customer_accounts
+- suppliers
+- supplier_accounts
+- items
+- item_units
+- item_prices
+- raw_materials
+- raw_stock_moves
+- production
+- production_items
+- production_damages
+- finished_stock
+- finished_stock_moves
+- invoices
+- invoice_items
+- invoice_damage
+- payments
+- accounts
+- journal_entries
+- journal_entry_lines
+- sync_logs
+- audit_logs
+- settings
+EOF
+          fi
+
+      - name: Create Android README
+        shell: bash
+        run: |
+          if [ ! -f android/README.md ]; then
+            cat > android/README.md <<'EOF'
+# Laith ERP Android
+
+نظام ليث ERP يتكون من خمسة تطبيقات Android.
+
+1. General Manager
+2. Sales Manager
+3. Raw Materials Warehouse
+4. Production Manager
+5. Finance Manager
+
+## Technology
+
+- Kotlin
+- Jetpack Compose
+- Room
+- WorkManager
+- Android BiometricPrompt
+- HTTPS REST API
+
+## Architecture
+
+Offline-first Android applications with local database
+and automatic synchronization with the central server.
+EOF
+          fi
+
+      - name: Create application READMEs
+        shell: bash
+        run: |
+          if [ ! -f android/general-manager/README.md ]; then
+            cat > android/general-manager/README.md <<'EOF'
+# Laith ERP - General Manager
+
+System administration, users, items, customers, suppliers,
+production approval, reports, accounting and settings.
+EOF
+          fi
+
+          if [ ! -f android/sales/README.md ]; then
+            cat > android/sales/README.md <<'EOF'
+# Laith ERP - Sales Manager
+
+Customers, sales invoices, prices and sales operations.
+EOF
+          fi
+
+          if [ ! -f android/raw-materials/README.md ]; then
+            cat > android/raw-materials/README.md <<'EOF'
+# Laith ERP - Raw Materials Warehouse
+
+Raw materials, stock balances, receiving and production issues.
+EOF
+          fi
+
+          if [ ! -f android/production/README.md ]; then
+            cat > android/production/README.md <<'EOF'
+# Laith ERP - Production Manager
+
+Production, quantities, previous balances, returns,
+damaged production and worker attendance.
+EOF
+          fi
+
+          if [ ! -f android/finance/README.md ]; then
+            cat > android/finance/README.md <<'EOF'
+# Laith ERP - Finance Manager
+
+Customer collections and customer account statements.
+EOF
+          fi
+
+      - name: Create documentation
+        shell: bash
+        run: |
+          if [ ! -f docs/README.md ]; then
+            cat > docs/README.md <<'EOF'
+# Laith ERP Documentation
+
+## Documentation
+
+- Architecture
+- API
+- Database
+- Synchronization
+- Security
+- Android Applications
+- Business Rules
+EOF
+          fi
+
+          if [ ! -f docs/architecture/README.md ]; then
+            cat > docs/architecture/README.md <<'EOF'
+# Laith ERP Architecture
+
+Laith ERP uses an offline-first architecture.
+
+Android Applications
+        |
+        v
+Local Room Database
+        |
+        v
+Synchronization Layer
+        |
+        v
+Central REST API
+        |
+        v
+Central Database
+EOF
+          fi
+
+          if [ ! -f docs/api/README.md ]; then
+            cat > docs/api/README.md <<'EOF'
+# Laith ERP API
+
+REST API documentation.
+EOF
+          fi
+
+          if [ ! -f docs/database/README.md ]; then
+            cat > docs/database/README.md <<'EOF'
+# Laith ERP Database Documentation
+
+Database schemas, relationships, migrations and indexes.
+EOF
+          fi
+
+      - name: Create root README
+        shell: bash
+        run: |
+          if [ ! -f README.md ]; then
+            cat > README.md <<'EOF'
+# Laith ERP
+
+نظام ليث ERP
+
+Complete ERP system for factory operations.
+
+## Applications
+
+- General Manager
+- Sales Manager
+- Raw Materials Warehouse
+- Production Manager
+- Finance Manager
+
+## Main Systems
+
+- Sales
+- Purchases
+- Inventory
+- Raw Materials
+- Production
+- Workers
+- Attendance
+- Customer Accounts
+- Payments
+- Accounting
+- Reports
+- Synchronization
+- Security
+
+## Project Structure
+
+```text
+laith-erp/
+├── android/
+│   ├── general-manager/
+│   ├── sales/
+│   ├── raw-materials/
+│   ├── production/
+│   └── finance/
+├── server/
+│   ├── api/
+│   ├── auth/
+│   ├── controllers/
+│   ├── models/
+│   ├── services/
+│   └── reports/
+├── database/
+│   ├── migrations/
+│   ├── seeders/
+│   ├── schemas/
+│   └── backups/
+├── docs/
+│   ├── architecture/
+│   ├── api/
+│   └── database/
+└── .github/
+    └── workflows/

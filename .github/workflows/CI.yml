@@ -1,0 +1,462 @@
+name: Validate Laith ERP Project
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+
+jobs:
+  validate:
+
+    name: Validate Laith ERP Project
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ==================================================
+      # 1. Checkout
+      # ==================================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      # ==================================================
+      # 2. Validate project directories
+      # ==================================================
+
+      - name: Validate project structure
+        shell: bash
+        run: |
+
+          set -euo pipefail
+
+          required_directories=(
+
+            "server"
+            "server/api"
+            "server/auth"
+            "server/controllers"
+            "server/models"
+            "server/services"
+            "server/reports"
+
+            "android"
+            "android/general-manager"
+            "android/sales"
+            "android/raw-materials"
+            "android/production"
+            "android/finance"
+
+            "database"
+            "database/migrations"
+            "database/seeders"
+            "database/schemas"
+            "database/backups"
+
+            "docs"
+            "docs/architecture"
+            "docs/api"
+            "docs/database"
+
+            ".github/workflows"
+
+          )
+
+          failed=0
+
+          for directory in "${required_directories[@]}"; do
+
+            if [ -d "$directory" ]; then
+
+              echo "OK: $directory"
+
+            else
+
+              echo "MISSING: $directory"
+
+              failed=1
+
+            fi
+
+          done
+
+          if [ "$failed" -ne 0 ]; then
+
+            echo "Project structure validation failed."
+
+            exit 1
+
+          fi
+
+          echo "Project structure validation passed."
+
+
+      # ==================================================
+      # 3. Validate required files
+      # ==================================================
+
+      - name: Validate required files
+        shell: bash
+        run: |
+
+          set -euo pipefail
+
+          required_files=(
+
+            "README.md"
+
+            "server/README.md"
+
+            "android/README.md"
+
+            "android/general-manager/README.md"
+            "android/sales/README.md"
+            "android/raw-materials/README.md"
+            "android/production/README.md"
+            "android/finance/README.md"
+
+            "database/README.md"
+
+            "docs/README.md"
+            "docs/architecture/README.md"
+            "docs/api/README.md"
+            "docs/database/README.md"
+
+          )
+
+          failed=0
+
+          for file in "${required_files[@]}"; do
+
+            if [ -f "$file" ]; then
+
+              echo "OK: $file"
+
+            else
+
+              echo "MISSING: $file"
+
+              failed=1
+
+            fi
+
+          done
+
+          if [ "$failed" -ne 0 ]; then
+
+            echo "Required files validation failed."
+
+            exit 1
+
+          fi
+
+          echo "Required files validation passed."
+
+
+      # ==================================================
+      # 4. Validate workflow files
+      # ==================================================
+
+      - name: Validate workflow safety
+        shell: bash
+        run: |
+
+          set -euo pipefail
+
+          allowed_workflows=(
+
+            ".github/workflows/CI.yml"
+            ".github/workflows/bootstrap.yml"
+            ".github/workflows/android-build.yml"
+
+          )
+
+          workflow_files=()
+
+          while IFS= read -r workflow; do
+
+            workflow_files+=("$workflow")
+
+          done < <(
+
+            find .github/workflows \
+              -type f \
+              \( -name "*.yml" -o -name "*.yaml" \) \
+              | sort
+
+          )
+
+          if [ "${#workflow_files[@]}" -eq 0 ]; then
+
+            echo "ERROR: No workflow files found."
+
+            exit 1
+
+          fi
+
+          for workflow in "${workflow_files[@]}"; do
+
+            allowed=false
+
+            for allowed_workflow in "${allowed_workflows[@]}"; do
+
+              if [ "$workflow" = "$allowed_workflow" ]; then
+
+                allowed=true
+
+                break
+
+              fi
+
+            done
+
+            if [ "$allowed" = false ]; then
+
+              echo "ERROR: Unexpected workflow file detected: $workflow"
+
+              exit 1
+
+            fi
+
+          done
+
+          echo "Workflow files detected:"
+
+          printf '%s\n' "${workflow_files[@]}"
+
+          echo "Workflow safety validation passed."
+
+
+      # ==================================================
+      # 5. Correct .gitkeep validation
+      #
+      # IMPORTANT:
+      # Do NOT grep for the string
+      # .github/workflows/.gitkeep
+      # inside CI.yml.
+      #
+      # We only check whether the actual file exists.
+      # ==================================================
+
+      - name: Validate workflow directory
+        shell: bash
+        run: |
+
+          set -euo pipefail
+
+          if [ -f ".github/workflows/.gitkeep" ]; then
+
+            echo "ERROR: Unexpected .github/workflows/.gitkeep file detected."
+
+            exit 1
+
+          fi
+
+          echo "No workflow .gitkeep file detected."
+
+
+      # ==================================================
+      # 6. Validate Android applications
+      # ==================================================
+
+      - name: Validate Android project structure
+        shell: bash
+        run: |
+
+          set -euo pipefail
+
+          apps=(
+
+            "general-manager"
+            "sales"
+            "raw-materials"
+            "production"
+            "finance"
+
+          )
+
+          for app in "${apps[@]}"; do
+
+            base="android/$app"
+
+            echo "========================================"
+            echo "Checking Android app: $app"
+            echo "========================================"
+
+            if [ ! -d "$base" ]; then
+
+              echo "ERROR: Missing directory: $base"
+
+              exit 1
+
+            fi
+
+
+            # settings.gradle.kts
+
+            if [ -f "$base/settings.gradle.kts" ]; then
+
+              echo "OK: $base/settings.gradle.kts"
+
+            else
+
+              echo "WARNING: $base/settings.gradle.kts not found"
+
+            fi
+
+
+            # build.gradle.kts
+
+            if [ -f "$base/build.gradle.kts" ]; then
+
+              echo "OK: $base/build.gradle.kts"
+
+            else
+
+              echo "WARNING: $base/build.gradle.kts not found"
+
+            fi
+
+
+            # gradlew
+
+            if [ -f "$base/gradlew" ]; then
+
+              echo "OK: $base/gradlew"
+
+            else
+
+              echo "WARNING: $base/gradlew not found"
+
+            fi
+
+
+            # gradle-wrapper.properties
+
+            if [ -f "$base/gradle/wrapper/gradle-wrapper.properties" ]; then
+
+              echo "OK: $base/gradle/wrapper/gradle-wrapper.properties"
+
+            else
+
+              echo "WARNING: $base/gradle/wrapper/gradle-wrapper.properties not found"
+
+            fi
+
+          done
+
+          echo "Android structure validation completed."
+
+
+      # ==================================================
+      # 7. Validate YAML
+      # ==================================================
+
+      - name: Validate YAML files
+        shell: bash
+        run: |
+
+          set -euo pipefail
+
+          python3 -m pip install --quiet pyyaml
+
+          python3 <<'PY'
+
+          import pathlib
+          import sys
+          import yaml
+
+
+          workflow_dir = pathlib.Path(".github/workflows")
+
+
+          files = (
+
+              list(workflow_dir.glob("*.yml"))
+
+              +
+
+              list(workflow_dir.glob("*.yaml"))
+
+          )
+
+
+          if not files:
+
+              print("ERROR: No workflow files found.")
+
+              sys.exit(1)
+
+
+          for file in files:
+
+              print(f"Checking YAML: {file}")
+
+              try:
+
+                  with file.open(
+                      "r",
+                      encoding="utf-8"
+                  ) as f:
+
+                      yaml.safe_load(f)
+
+              except Exception as error:
+
+                  print(f"ERROR: Invalid YAML: {file}")
+
+                  print(error)
+
+                  sys.exit(1)
+
+              print(f"OK: {file}")
+
+
+          print("All YAML files are valid.")
+
+          PY
+
+
+      # ==================================================
+      # 8. Final validation
+      # ==================================================
+
+      - name: Validation completed
+        shell: bash
+        run: |
+
+          echo "========================================"
+          echo "       LAITH ERP VALIDATION"
+          echo "========================================"
+
+          echo "Project structure: OK"
+
+          echo "Required files: OK"
+
+          echo "Workflow safety: OK"
+
+          echo "Workflow .gitkeep check: OK"
+
+          echo "Android structure: CHECKED"
+
+          echo "YAML validation: OK"
+
+          echo "========================================"
+
+          echo "Laith ERP validation completed successfully."
+
+          echo "========================================"

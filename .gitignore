@@ -1,0 +1,36 @@
+# Android
+.gradle/
+.idea/
+*.iml
+local.properties
+build/
+captures/
+
+# Kotlin
+*.class
+
+# Laravel
+/vendor/
+/node_modules/
+/.env
+.env.*
+!.env.example
+storage/*.key
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Database
+*.sql
+*.sql.gz
+database/backups/*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary
+*.tmp
+*.temp
+*.log
